@@ -31,3 +31,47 @@ Each framework injects a specific evaluation instruction from [`src/types/reason
 | **Greatest Good (Utilitarian)** | `utilitarian` | Evaluate by comparing likely net benefit, harm, stakeholder impact, and ripple effects over time. |
 | **Character & Integrity (Virtue)** | `virtue` | Evaluate through character and integrity: practical wisdom, honesty, fairness, courage, and long-term trust. |
 | **First Principles** | `first-principles` | Evaluate from first principles: separate facts from assumptions, compare easy-to-undo vs hard-to-undo risks, find the real bottleneck, and pick the smartest sequence. |
+
+## Live Example
+
+The output below was generated directly from `POST https://soletai.netlify.app/api/reason` (`model: gemini-3.1-flash-lite`):
+
+- **Question:** Should we launch our new feature right before Friday's demo, or wait 3 days to finish stress-testing it?
+- **Context:** Demo is in front of early customers; 3 engineers on call.
+- **Framework:** First Principles (`first-principles`)
+
+**Verdict:** Wait 3 days to finish stress-testing the feature.
+
+**Summary:** Assuming your primary goal is to maintain trust with early customers, avoiding a potential crash during the demo is the safest path. Choose the other if your demo is purely about showing off a rough prototype rather than a stable product.
+
+**Confidence (model estimate):** `85%`
+
+**Criteria Scores:**
+- **Customer trust:** `90%` (High impact) — Early customers are more likely to stay if the product works reliably during the first look.
+- **Technical risk:** `85%` (High impact) — Launching untested code right before a high-stakes event creates an unnecessary risk of failure.
+- **Team stress:** `70%` (Medium impact) — Having engineers on call is a safety net, but preventing the problem is better than fixing it under pressure.
+
+**Step-by-step reasoning:**
+1. Identify that the demo is a high-stakes event with early customers.
+2. Recognize that a crash during the demo is a hard-to-undo mistake for your reputation.
+3. Determine that the bottleneck is the lack of stress-testing, which can be resolved by waiting three days.
+
+**Best case against this:** Launching now allows you to get immediate feedback from real users during the demo, which might be more valuable than a perfect technical performance.
+
+## More Screenshots
+
+Decision Studio input panel:
+
+<table><tr><td><img src="screenshots/input.png" alt="SOLET Decision Studio input panel" width="700"></td></tr></table>
+
+Decision breakdown with recommendation, radar chart, confidence gauge, and counterargument:
+
+<table><tr><td><img src="screenshots/result.png" alt="SOLET Decision Studio result breakdown" width="700"></td></tr></table>
+
+Inspectable reasoning frameworks:
+
+<table><tr><td><img src="screenshots/frameworks.png" alt="SOLET five reasoning frameworks section" width="700"></td></tr></table>
+
+How SOLET works step by step:
+
+<table><tr><td><img src="screenshots/how-it-works.png" alt="SOLET How It Works section" width="700"></td></tr></table>
