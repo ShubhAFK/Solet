@@ -25,20 +25,28 @@ A web application that helps you make better decisions by comparing two options 
 
 ## Screenshots
 
-![Landing page](<img width="945" height="438" alt="Screenshot 2027-01-01 203517" src="https://github.com/user-attachments/assets/cdf86bfe-435e-431f-bc8c-adbe7e839272" />)
+###Landing Page
+
+<img width="945" height="438" alt="Screenshot 2027-01-01 203517" src="https://github.com/user-attachments/assets/cdf86bfe-435e-431f-bc8c-adbe7e839272" />
 
 
 ### Ask
-<img src="screenshots/input.png" alt="Decision input" width="600">
+
+<img width="472" height="424" alt="Screenshot 2027-01-01 205112" src="https://github.com/user-attachments/assets/33a93317-0cb2-4ca3-ab11-20b2287d4174" />
 
 ### Get a verdict
-<img src="screenshots/result.png" alt="Decision result" width="600">
+
+<img width="388" height="417" alt="Screenshot 2027-01-01 205241" src="https://github.com/user-attachments/assets/8ab29684-4ee9-4bcf-9ca2-4d405a82341e" />
+
 
 ### Five frameworks
-<img src="screenshots/frameworks.png" alt="Framework breakdown" width="500">
+
+<img width="351" height="432" alt="Capture20270101204716" src="https://github.com/user-attachments/assets/0b42f390-ec76-4784-842a-6c399d94cf6b" />
+
 
 ### How it works
-![How it works](screenshots/how-it-works.png)
+
+<img width="952" height="437" alt="Screenshot 2027-01-01 203550" src="https://github.com/user-attachments/assets/bc8d76ad-dabe-41b2-85f3-c7b11d1f085f" />
 
 
 
