@@ -1,16 +1,14 @@
 # Solet - AI Reasoning Decision Helper
 
+
+
 A web application that helps you make better decisions by comparing two options and providing AI-powered reasoning on which choice is better and why.
+
+
 
 **Live Demo:** [https://soletai.netlify.app/]
 
-## Screenshots
 
-### Home Page
-![Solet Home](./screenshots/solet.png)
-
-### Decision Analysis
-![Solet Lab - Decision Analysis](./screenshots/solet2.png)
 
 ## Features
 
@@ -29,6 +27,34 @@ A web application that helps you make better decisions by comparing two options 
 - **UI Components**: React with Framer Motion animations
 - **Icons**: Lucide React
 - **Language**: TypeScript
+
+
+## Screenshots
+
+**Landing Page**
+
+<img width="945" height="438" alt="Screenshot 2027-01-01 203517" src="https://github.com/user-attachments/assets/cdf86bfe-435e-431f-bc8c-adbe7e839272" />
+
+
+### Ask
+
+<img width="472" height="424" alt="Screenshot 2027-01-01 205112" src="https://github.com/user-attachments/assets/33a93317-0cb2-4ca3-ab11-20b2287d4174" />
+
+### Get a verdict
+
+<img width="388" height="417" alt="Screenshot 2027-01-01 205241" src="https://github.com/user-attachments/assets/8ab29684-4ee9-4bcf-9ca2-4d405a82341e" />
+
+
+### Five frameworks
+
+<img width="351" height="432" alt="Capture20270101204716" src="https://github.com/user-attachments/assets/0b42f390-ec76-4784-842a-6c399d94cf6b" />
+
+
+### How it works
+
+<img width="952" height="437" alt="Screenshot 2027-01-01 203550" src="https://github.com/user-attachments/assets/bc8d76ad-dabe-41b2-85f3-c7b11d1f085f" />
+
+
 
 ## Getting Started
 
@@ -146,7 +172,7 @@ MIT
 
 ## Author
 
-axiom-afk
+Shubh S.
 
 ## Contributing
 
@@ -154,4 +180,4 @@ Contributions are welcome! Feel free to submit issues and pull requests.
 
 ---
 
-**Try it now:** [Solet Decision Helper](https://euphonious-pony-a76278.netlify.app/lab)
+**Try it now:** [Solet Decision Helper]([https://euphonious-pony-a76278.netlify.app/lab](https://soletai.netlify.app/))
