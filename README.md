@@ -4,14 +4,6 @@ A web application that helps you make better decisions by comparing two options 
 
 **Live Demo:** [https://soletai.netlify.app/]
 
-## Screenshots
-
-### Home Page
-![Solet Home](./screenshots/solet.png)
-
-### Decision Analysis
-![Solet Lab - Decision Analysis](./screenshots/solet2.png)
-
 ## Features
 
 - **AI-Powered Reasoning**: Uses Google's Gemini 2.5 Flash to analyze and compare two options
@@ -29,6 +21,26 @@ A web application that helps you make better decisions by comparing two options 
 - **UI Components**: React with Framer Motion animations
 - **Icons**: Lucide React
 - **Language**: TypeScript
+
+
+## Screenshots
+
+![Landing page](screenshots/hero.png)<img width="945" height="438" alt="Screenshot 2027-01-01 203517" src="https://github.com/user-attachments/assets/cdf86bfe-435e-431f-bc8c-adbe7e839272" />
+
+
+### Ask
+<img src="screenshots/input.png" alt="Decision input" width="600">
+
+### Get a verdict
+<img src="screenshots/result.png" alt="Decision result" width="600">
+
+### Five frameworks
+<img src="screenshots/frameworks.png" alt="Framework breakdown" width="500">
+
+### How it works
+![How it works](screenshots/how-it-works.png)
+
+
 
 ## Getting Started
 
