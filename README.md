@@ -172,7 +172,7 @@ MIT
 
 ## Author
 
-axiom-afk
+Shubh S.
 
 ## Contributing
 
@@ -180,4 +180,4 @@ Contributions are welcome! Feel free to submit issues and pull requests.
 
 ---
 
-**Try it now:** [Solet Decision Helper](https://euphonious-pony-a76278.netlify.app/lab)
+**Try it now:** [Solet Decision Helper]([https://euphonious-pony-a76278.netlify.app/lab](https://soletai.netlify.app/))
