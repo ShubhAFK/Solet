@@ -31,7 +31,7 @@ A web application that helps you make better decisions by comparing two options 
 
 ## Screenshots
 
-###Landing Page
+**Landing Page**
 
 <img width="945" height="438" alt="Screenshot 2027-01-01 203517" src="https://github.com/user-attachments/assets/cdf86bfe-435e-431f-bc8c-adbe7e839272" />
 
