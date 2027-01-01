@@ -75,3 +75,69 @@ Inspectable reasoning frameworks:
 How SOLET works step by step:
 
 <table><tr><td><img src="screenshots/how-it-works.png" alt="SOLET How It Works section" width="700"></td></tr></table>
+
+## How It Works
+
+1. The browser submits `{ dilemma, constraints, framework, user_id }` to `POST /api/reason` (`src/app/api/reason/route.ts`).
+2. The route validates input limits (`4,000` characters for the question, `1,000` for context) and sends a structured `systemInstruction` plus the user's question to the Google Gemini REST API (`generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`) with `responseMimeType: "application/json"` and `temperature: 0.35`.
+3. `GEMINI_API_KEY` is read only on the server and sent via the `x-goog-api-key` header.
+4. **Model fallback order (`MODEL_CASCADE`):**
+   1. `gemini-3.1-flash-lite`
+   2. `gemini-2.5-flash`
+   3. `gemini-3.5-flash-lite`
+   4. `gemini-3.5-flash`
+
+   Each model call has a `9s` timeout. On transient errors (`429`, `500`, `503`) or timeouts (`504`), the server moves immediately to the next model. If all four fail transiently, it waits `600ms` and retries `gemini-3.1-flash-lite` once. On `400`, `401`, or `403`, it stops immediately.
+5. The server extracts and normalizes the JSON response and, if Supabase is configured, attempts to insert `{ dilemma, recommendation, confidence, perspectives, user_id }` into the `dilemmas` table with a `2.5s` timeout so database issues do not block the response.
+
+### Tech Stack
+
+- **Framework:** Next.js `16.2.4` (App Router), React `19.2.4`, TypeScript `5`
+- **Styling & Animation:** Custom CSS (`src/app/globals.css`), custom SVG charts (`RadarChart`, `ConfidenceGauge`), Framer Motion `12.38.0`, Lucide React `1.8.0`
+- **AI:** Google Gemini REST API (`v1beta`)
+- **Auth & Optional Storage:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`) with PKCE Google OAuth handled at `/auth/callback`
+
+## Local Setup
+
+### Prerequisites
+
+- Node.js 20+ and npm
+- A Google Gemini API key
+- *(Optional)* A Supabase project with Google OAuth enabled if you want sign-in and database saves
+
+### Steps
+
+```bash
+git clone https://github.com/ShubhAFK/Solet.git
+cd Solet
+npm install
+```
+
+Copy `.env.example` to `.env.local` and fill in your values:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key_here
+```
+
+- `GEMINI_API_KEY` is required for `/api/reason` and is used on the server only.
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are optional; Decision Studio works without them.
+
+Start the local dev server:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000` (landing page) or `http://localhost:3000/lab` (Decision Studio).
+
+### Available Scripts
+
+```bash
+npm run dev        # Start development server
+npm run typecheck  # Run TypeScript check (tsc --noEmit)
+npm run lint       # Run ESLint
+npm run build      # Create production build
+npm start          # Serve production build
+```
