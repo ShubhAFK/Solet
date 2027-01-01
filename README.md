@@ -1,8 +1,14 @@
 # Solet - AI Reasoning Decision Helper
 
+
+
 A web application that helps you make better decisions by comparing two options and providing AI-powered reasoning on which choice is better and why.
 
+
+
 **Live Demo:** [https://soletai.netlify.app/]
+
+
 
 ## Features
 
