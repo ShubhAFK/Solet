@@ -1,285 +1,536 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import { Brain, Shield, Zap, ArrowRight, Compass } from 'lucide-react';
-import Link from 'next/link';
-import LoginButton from '@/components/LoginButton';
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Check,
+  Command,
+  FileDown,
+  Layers,
+  Scale,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
+import LoginButton from "@/components/LoginButton";
+import { ScenarioPreview } from "@/components/ScenarioPreview";
+import { QuickLauncherModal } from "@/components/QuickLauncherModal";
+import { ChassisFrame, SoletMark } from "@/components/TelemetryVisuals";
+import { HOW_IT_WORKS_STEPS } from "@/data/scenarios";
+import { LOGICAL_FRAMEWORKS, type FrameworkId } from "@/types/reasoning";
+
+const STEP_ICONS = [SlidersHorizontal, Layers, Scale, FileDown] as const;
+
+type SectionId = "how-it-works" | "frameworks" | "pricing";
 
 export default function Home() {
-  return (
-    <main className="min-h-screen p-8 md:p-24 flex flex-col items-center justify-center relative overflow-hidden">
-      {/* Background Glows */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-[128px] -z-10" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-600/20 rounded-full blur-[128px] -z-10" />
+  const [selectedFrameworkId, setSelectedFrameworkId] =
+    useState<FrameworkId>("first-principles");
+  const [activeSection, setActiveSection] = useState<SectionId | null>(null);
+  const [launcherOpen, setLauncherOpen] = useState(false);
 
-      <div className="max-w-5xl w-full">
-        {/* Header / Nav */}
-        <nav className="flex justify-between items-center mb-16">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20">
-              <Brain className="text-white" size={24} />
-            </div>
-            <span className="text-2xl font-bold tracking-tighter">SOLET</span>
-          </div>
-          <div className="hidden md:flex gap-8 text-sm font-medium text-white-60">
-            <a href="#" className="hover:text-white transition-colors">Methodology</a>
-            <a href="#" className="hover:text-white transition-colors">Ethics</a>
-            <a href="#" className="hover:text-white transition-colors">Documentation</a>
-          </div>
-          <div className="flex items-center gap-4">
+  const activeFramework =
+    LOGICAL_FRAMEWORKS.find((f) => f.id === selectedFrameworkId) ??
+    LOGICAL_FRAMEWORKS[0];
+
+  // Global Cmd/Ctrl + K quick decision launcher
+  useEffect(() => {
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setLauncherOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Active-section scroll-spy for navbar links
+  useEffect(() => {
+    const sectionIds: SectionId[] = ["how-it-works", "frameworks", "pricing"];
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id as SectionId);
+        }
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div>
+      {/* Sticky Command Header */}
+      <header className="cmd-header">
+        <div className="container cmd-header-inner">
+          <Link href="/" className="brand-lockup">
+            <SoletMark size={26} />
+            <span className="brand-title">SOLET</span>
+          </Link>
+
+          <nav className="cmd-nav" aria-label="Main navigation">
+            <a
+              href="#how-it-works"
+              className={`cmd-nav-link ${
+                activeSection === "how-it-works" ? "is-active" : ""
+              }`}
+            >
+              01 // How It Works
+            </a>
+            <a
+              href="#frameworks"
+              className={`cmd-nav-link ${
+                activeSection === "frameworks" ? "is-active" : ""
+              }`}
+            >
+              02 // Frameworks
+            </a>
+            <a
+              href="#pricing"
+              className={`cmd-nav-link ${
+                activeSection === "pricing" ? "is-active" : ""
+              }`}
+            >
+              03 // Pricing
+            </a>
+            <Link href="/lab" className="cmd-nav-link">
+              Decision Studio
+            </Link>
+          </nav>
+
+          <div className="cmd-right">
+            <button
+              type="button"
+              className="tactile-ghost hide-mobile"
+              onClick={() => setLauncherOpen(true)}
+              aria-label="Open quick decision launcher"
+              title="Quick decision launcher (Ctrl+K or Cmd+K)"
+            >
+              <Command size={12} />
+              <span>K</span>
+            </button>
             <LoginButton />
-            <Link href="/lab">
-              <button className="btn-primary text-sm hidden md:block">Launch Engine</button>
+            <Link href="/lab" className="btn-cyan-solid btn-cyan-nav hide-mobile">
+              <span>Test a Decision</span>
+              <ArrowRight size={14} className="btn-arrow" />
             </Link>
           </div>
-        </nav>
+        </div>
+      </header>
 
+      <main>
         {/* Hero Section */}
-        <section className="text-center mb-24">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h1 className="text-6xl md:text-8xl font-black mb-6 leading-tight">
-              Reason Beyond <br />
-              <span className="primary-gradient-text">Intuition.</span>
-            </h1>
-            <p className="text-xl md:text-2xl text-white-60 max-w-2xl mx-auto mb-10 leading-relaxed">
-              SOLET is an advanced logical engine designed to navigate the complexity of ethical dilemmas and strategic decision-making through structured AI reasoning.
-            </p>
-            <div className="flex flex-col md:flex-row gap-4 justify-center">
-              <Link href="/lab">
-                <button className="btn-primary text-lg px-8 py-4 flex items-center gap-2 justify-center w-full md:w-auto">
-                  Get Started <ArrowRight size={20} />
-                </button>
-              </Link>
-              <button className="glass-card px-8 py-4 text-lg font-semibold flex items-center gap-2 justify-center">
-                View Logical Frameworks
-              </button>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* Features Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              icon: <Compass className="text-purple-400" />,
-              title: "Ethical Alignment",
-              desc: "Analyzes dilemmas through Kantian, Utilitarian, and Virtue Ethics frameworks."
-            },
-            {
-              icon: <Zap className="text-cyan-400" />,
-              title: "Instant Processing",
-              desc: "Simultaneous multi-perspective analysis in milliseconds."
-            },
-            {
-              icon: <Shield className="text-emerald-400" />,
-              title: "Objective Logic",
-              desc: "Strips emotional bias to provide purely rational recommendation matrices."
-            }
-          ].map((feature, i) => (
-            <motion.div
-              key={i}
-              className="glass-card p-8"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 * i }}
-            >
-              <div className="w-12 h-12 rounded-lg bg-white-5 flex items-center justify-center mb-6">
-                {feature.icon}
+        <section className="hero-band" aria-labelledby="hero-headline">
+          <div className="container hero-split">
+            <div className="hero-left">
+              <div className="hero-kicker">
+                <span className="led-pip led-pip-cyan" />
+                <span>AI DECISION ASSISTANT</span>
               </div>
-              <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
-              <p className="text-white-50 leading-relaxed">
-                {feature.desc}
+
+              <h1 id="hero-headline" className="hero-h1">
+                REASON BEYOND <br />
+                <span className="hero-h1-accent">INTUITION.</span>
+              </h1>
+
+              <p className="hero-lead">
+                Stuck between two hard choices? SOLET compares them, scores the
+                trade-offs and shows the biggest blind spot before you decide.
               </p>
-            </motion.div>
-          ))}
-        </section>
 
-        {/* Subscription Tiers */}
-        <section className="mt-24 mb-16 relative">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-600/5 rounded-full blur-[160px] -z-10 pointer-events-none" />
-          
-          <h2 className="text-4xl md:text-5xl font-black text-center mb-12">
-            Subscription <span className="primary-gradient-text">Features</span>
-          </h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto text-left">
-            {/* Free Tier Card */}
-            <motion.div 
-              className="glass-card p-8 flex flex-col justify-between relative overflow-hidden"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-            >
-              <div>
-                <h3 className="text-2xl font-bold mb-2">Free Tier</h3>
-                <p className="text-white-40 text-xs font-mono mb-6 uppercase tracking-wider">Basic access limits</p>
-                <ul className="space-y-4 text-sm text-white-60">
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white-40" />
-                    10 dilemmas per day
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white-40" />
-                    Basic text output (no export)
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white-40" />
-                    No session history saved
-                  </li>
-                </ul>
-              </div>
-                <div 
-                  className="mt-12 mx-auto w-48 py-3 rounded-2xl text-center text-sm font-bold tracking-wide uppercase"
-                  style={{
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                    border: '1px solid rgba(16, 185, 129, 0.3)',
-                    color: '#34d399'
-                  }}
+              <div className="hero-cta-group">
+                <Link href="/lab" className="btn-cyan-solid btn-cyan-lg">
+                  <span>Test a Decision</span>
+                  <ArrowRight size={16} className="btn-arrow" />
+                </Link>
+                <a
+                  href="#how-it-works"
+                  className="tactile-secondary tactile-btn-lg"
                 >
-                  Active Plan
-                </div>
-            </motion.div>
-
-            {/* Pro Tier Card */}
-            <motion.div 
-              className="glass-card p-8 flex flex-col justify-between relative overflow-hidden"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              style={{ border: '1px solid rgba(112, 0, 255, 0.4)' }}
-            >
-              {/* Purple Aurora Light */}
-              <div className="absolute -top-16 -right-16 w-48 h-48 bg-primary/30 rounded-full blur-3xl pointer-events-none" />
-              
-              <div className="relative z-10">
-                <div className="flex justify-between items-start mb-2">
-                  <h3 className="text-2xl font-bold">Pro Tier</h3>
-                  <span className="bg-primary/20 text-primary border border-primary/30 text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 rounded-full">
-                    Core Unlocks
-                  </span>
-                </div>
-                <p className="text-purple-400 text-xs font-mono mb-6 uppercase tracking-wider">Advanced capabilities</p>
-                
-                <div className="space-y-6">
-                  {/* Core Unlocks */}
-                  <div>
-                    <h4 className="text-xs font-bold text-white-80 uppercase tracking-widest mb-3">Core Unlocks</h4>
-                    <ul className="space-y-2 text-xs text-white-60">
-                      <li className="flex items-center gap-2">✓ Unlimited dilemmas, no daily cap</li>
-                      <li className="flex items-center gap-2">✓ All 3 frameworks simultaneously (Kantian, Utilitarian, Virtue)</li>
-                      <li className="flex items-center gap-2">✓ Custom frameworks (define your own axioms)</li>
-                      <li className="flex items-center gap-2">✓ Deeper reasoning (longer, nuanced breakdowns)</li>
-                    </ul>
-                  </div>
-
-                  {/* Output & Reports */}
-                  <div>
-                    <h4 className="text-xs font-bold text-white-80 uppercase tracking-widest mb-3">Output & Reports</h4>
-                    <ul className="space-y-2 text-xs text-white-60">
-                      <li className="flex items-center gap-2">✓ Export to PDF or Markdown</li>
-                      <li className="flex items-center gap-2">✓ Shareable links (public permalinks)</li>
-                      <li className="flex items-center gap-2">✓ Logic-favored path confidence scoring</li>
-                    </ul>
-                  </div>
-
-                  {/* History & Power Features */}
-                  <div>
-                    <h4 className="text-xs font-bold text-white-80 uppercase tracking-widest mb-3">Power & Organization</h4>
-                    <ul className="space-y-2 text-xs text-white-60">
-                      <li className="flex items-center gap-2">✓ Saved history with folders & tagging</li>
-                      <li className="flex items-center gap-2">✓ Compare past decisions over time</li>
-                      <li className="flex items-center gap-2">✓ Batch mode (evaluate multiple dilemmas)</li>
-                      <li className="flex items-center gap-2">✓ Counterargument generator & Context Injection</li>
-                      <li className="flex items-center gap-2">✓ Developer API Access</li>
-                    </ul>
-                  </div>
-                </div>
+                  <span>See How It Works</span>
+                </a>
               </div>
-              
-              <button className="relative z-10 mt-8 w-full py-3 rounded-xl btn-primary text-sm font-bold flex items-center justify-center gap-2">
-                Upgrade to Pro
-              </button>
-            </motion.div>
+
+              <p className="hero-micro-proof mono">
+                No sign-up required · Export to Markdown or JSON · 5 Reasoning
+                Frameworks
+              </p>
+
+              <p className="hero-kbd-hint mono hide-mobile">
+                Tip: Press <span className="keycap">1</span>{" "}
+                <span className="keycap">2</span>{" "}
+                <span className="keycap">3</span> to switch examples or{" "}
+                <span className="keycap">Ctrl+K</span> to type your own.
+              </p>
+            </div>
+
+            <div className="hero-right">
+              <ScenarioPreview />
+            </div>
           </div>
         </section>
-      </div>
 
-      {/* Footer Decoration */}
-      <div className="mt-32 text-white-20 text-xs tracking-[0.4em] uppercase">
-        Powered by Advanced Agentic Logic
-      </div>
-      
-      <style jsx>{`
-        main {
-          background: radial-gradient(circle at 50% -20%, #111 0%, #050505 100%);
-        }
-        
-        /* Utility styles that aren't in globals.css yet */
-        .flex { display: flex; }
-        .flex-col { flex-direction: column; }
-        .items-center { align-items: center; }
-        .justify-center { justify-content: center; }
-        .justify-between { justify-content: space-between; }
-        .text-center { text-align: center; }
-        .max-w-5xl { max-width: 64rem; }
-        .w-full { width: 100%; }
-        .min-h-screen { min-height: 100vh; }
-        .mb-16 { margin-bottom: 4rem; }
-        .mb-24 { margin-bottom: 6rem; }
-        .mb-6 { margin-bottom: 1.5rem; }
-        .mb-10 { margin-bottom: 2.5rem; }
-        .gap-2 { gap: 0.5rem; }
-        .gap-4 { gap: 1rem; }
-        .gap-6 { gap: 1.5rem; }
-        .gap-8 { gap: 2rem; }
-        .p-8 { padding: 2rem; }
-        .md\\:p-24 { padding: 6rem; }
-        .hidden { display: none; }
-        @media (min-width: 768px) {
-          .md\\:flex { display: flex; }
-          .md\\:flex-row { flex-direction: row; }
-          .md\\:text-8xl { font-size: 6rem; }
-          .md\\:text-2xl { font-size: 1.5rem; }
-          .md\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        .text-6xl { font-size: 3.75rem; }
-        .text-xl { font-size: 1.25rem; }
-        .text-2xl { font-size: 1.5rem; }
-        .text-sm { font-size: 0.875rem; }
-        .font-black { font-weight: 900; }
-        .font-bold { font-weight: 700; }
-        .font-semibold { font-weight: 600; }
-        .font-medium { font-weight: 500; }
-        .tracking-tighter { letter-spacing: -0.05em; }
-        .leading-tight { line-height: 1.25; }
-        .leading-relaxed { line-height: 1.625; }
-        .mx-auto { margin-left: auto; margin-right: auto; }
-        .text-white\\/60 { color: rgba(255, 255, 255, 0.6); }
-        .text-white\\/50 { color: rgba(255, 255, 255, 0.5); }
-        .text-white\\/20 { color: rgba(255, 255, 255, 0.2); }
-        .grid { display: grid; }
-        .relative { position: relative; }
-        .absolute { position: absolute; }
-        .top-0 { top: 0; }
-        .bottom-0 { bottom: 0; }
-        .left-1\\/4 { left: 25%; }
-        .right-1\\/4 { right: 25%; }
-        .w-96 { width: 24rem; }
-        .h-96 { height: 24rem; }
-        .rounded-full { border-radius: 9999px; }
-        .blur-\\[128px\\] { filter: blur(128px); }
-        .-z-10 { z-index: -10; }
-        .bg-purple-600\\/20 { background-color: rgba(147, 51, 234, 0.2); }
-        .bg-cyan-600\\/20 { background-color: rgba(8, 145, 178, 0.2); }
-        .bg-white\\/5 { background-color: rgba(255, 255, 255, 0.05); }
-        .text-purple-400 { color: #c084fc; }
-        .text-cyan-400 { color: #22d3ee; }
-        .text-emerald-400 { color: #34d399; }
-      `}</style>
-    </main>
+        {/* 01 // How It Works */}
+        <section
+          id="how-it-works"
+          className="tech-section"
+          aria-labelledby="how-heading"
+        >
+          <div className="container">
+            <div className="section-head-row">
+              <div>
+                <span className="section-tag">01 // HOW IT WORKS</span>
+                <h2 id="how-heading" className="section-h2">
+                  From a tough question to a clear trade-off check.
+                </h2>
+              </div>
+              <p className="section-sub">
+                Every decision runs through a structured prompt, returns scored
+                criteria, and highlights what could make the opposite choice
+                better.
+              </p>
+            </div>
+
+            <div className="bus-grid">
+              {HOW_IT_WORKS_STEPS.map((item, idx) => {
+                const Icon = STEP_ICONS[idx];
+                return (
+                  <ChassisFrame
+                    key={item.step}
+                    code={`STEP ${item.step}`}
+                    rightSlot={
+                      <span className="mono step-detail-tag">{item.detail}</span>
+                    }
+                  >
+                    <div className="bus-node">
+                      <div className="bus-node-head">
+                        <div className="bus-icon-box">
+                          <Icon size={17} />
+                        </div>
+                        <span className="led-pip led-pip-emerald" />
+                      </div>
+                      <h3 className="bus-node-title">{item.title}</h3>
+                      <p className="bus-node-desc">{item.description}</p>
+                    </div>
+                  </ChassisFrame>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 02 // Frameworks */}
+        <section
+          id="frameworks"
+          className="tech-section"
+          aria-labelledby="frameworks-heading"
+        >
+          <div className="container">
+            <div className="section-head-row">
+              <div>
+                <span className="section-tag">02 // FRAMEWORKS</span>
+                <h2 id="frameworks-heading" className="section-h2">
+                  Five reasoning frameworks you can inspect.
+                </h2>
+              </div>
+              <p className="section-sub">
+                Click any framework below to see its core rule, scoring focus,
+                and the exact instruction sent to the model.
+              </p>
+            </div>
+
+            <div className="lens-bank-grid">
+              <div
+                className="lens-keys"
+                role="tablist"
+                aria-label="Reasoning frameworks"
+              >
+                {LOGICAL_FRAMEWORKS.map((fw) => {
+                  const isActive = fw.id === activeFramework.id;
+                  return (
+                    <button
+                      key={fw.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setSelectedFrameworkId(fw.id)}
+                      className={`lens-key-btn ${isActive ? "active" : ""}`}
+                    >
+                      <div className="lens-key-left">
+                        <span
+                          className={`led-pip ${
+                            isActive ? "led-pip-cyan" : ""
+                          }`}
+                        />
+                        <div>
+                          <div className="lens-key-code">{fw.code}</div>
+                          <div className="lens-key-name">{fw.label}</div>
+                        </div>
+                      </div>
+                      <ArrowRight
+                        size={14}
+                        style={{
+                          color: isActive ? "#00E5FF" : "#94A3B8",
+                        }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <ChassisFrame
+                code={activeFramework.code}
+                title="FRAMEWORK BREAKDOWN"
+                accent="cyan"
+                rightSlot={
+                  <Link
+                    href={`/lab?framework=${activeFramework.id}`}
+                    className="btn-cyan-solid btn-cyan-sm"
+                  >
+                    <span>Use in Decision Studio</span>
+                    <ArrowRight size={13} className="btn-arrow" />
+                  </Link>
+                }
+              >
+                <h3 className="framework-panel-title">
+                  {activeFramework.label}
+                </h3>
+
+                <div className="axiom-trio">
+                  <div className="axiom-cell">
+                    <span className="axiom-cell-k">01 // CORE RULE</span>
+                    <p className="axiom-cell-v">{activeFramework.coreRule}</p>
+                  </div>
+                  <div className="axiom-cell">
+                    <span className="axiom-cell-k">02 // MAIN GOAL</span>
+                    <p className="axiom-cell-v">{activeFramework.goal}</p>
+                  </div>
+                  <div className="axiom-cell">
+                    <span className="axiom-cell-k">
+                      03 // BLIND SPOT IT CATCHES
+                    </span>
+                    <p className="axiom-cell-v">
+                      {activeFramework.blindSpotGuard}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Weighting + Exact Prompt Rule */}
+                <div className="framework-inspect-grid">
+                  <div className="optical-well">
+                    <div className="well-label">
+                      <span>DEFAULT FOCUS WEIGHTS</span>
+                      <span>100% TOTAL</span>
+                    </div>
+                    <div className="weight-list">
+                      {activeFramework.weights.map((item) => (
+                        <div key={item.label} className="weight-row">
+                          <div className="weight-meta mono">
+                            <span>{item.label}</span>
+                            <span style={{ color: "#00E5FF" }}>
+                              {item.weight}%
+                            </span>
+                          </div>
+                          <div className="weight-track">
+                            <div
+                              className="weight-fill"
+                              style={{ width: `${item.weight}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="optical-well">
+                    <div className="well-label">
+                      <span>PROMPT RULE USED BY ENGINE</span>
+                      <span style={{ color: "#00E676" }}>ACTIVE</span>
+                    </div>
+                    <p className="prompt-rule-text">
+                      &ldquo;{activeFramework.promptDirective}&rdquo;
+                    </p>
+                  </div>
+                </div>
+              </ChassisFrame>
+            </div>
+          </div>
+        </section>
+
+        {/* 03 // Pricing */}
+        <section
+          id="pricing"
+          className="tech-section"
+          aria-labelledby="pricing-heading"
+        >
+          <div className="container">
+            <div className="section-head-row">
+              <div>
+                <span className="section-tag">03 // PRICING</span>
+                <h2 id="pricing-heading" className="section-h2">
+                  Start free in Decision Studio.
+                </h2>
+              </div>
+              <p className="section-sub">
+                Every core feature works right now for free—no account required.
+                Team features are planned next.
+              </p>
+            </div>
+
+            <div className="tiers-split">
+              <ChassisFrame
+                code="FREE"
+                title="AVAILABLE NOW"
+                accent="cyan"
+                rightSlot={
+                  <span className="tele-tag tele-tag-emerald">LIVE</span>
+                }
+              >
+                <div className="price-head">
+                  <h3 className="price-name">Free Plan</h3>
+                  <span className="price-amount mono">$0</span>
+                </div>
+                <p className="price-desc">
+                  Everything currently built into SOLET Decision Studio—ready to
+                  use with no sign-up wall.
+                </p>
+
+                <ul className="tier-list-tech">
+                  <li>
+                    <Check size={15} />
+                    <span>All 5 structured reasoning frameworks</span>
+                  </li>
+                  <li>
+                    <Check size={15} />
+                    <span>
+                      Trade-off radar chart, confidence gauge, and step-by-step
+                      logic
+                    </span>
+                  </li>
+                  <li>
+                    <Check size={15} />
+                    <span>
+                      &ldquo;Best Case Against This&rdquo; blind-spot check on
+                      every run
+                    </span>
+                  </li>
+                  <li>
+                    <Check size={15} />
+                    <span>
+                      One-click copy to Markdown or JSON + browser session
+                      history
+                    </span>
+                  </li>
+                  <li>
+                    <Check size={15} />
+                    <span>Optional Google sign-in via Supabase</span>
+                  </li>
+                </ul>
+
+                <Link
+                  href="/lab"
+                  className="btn-cyan-solid"
+                  style={{ width: "100%" }}
+                >
+                  <span>Test a Decision</span>
+                  <ArrowRight size={15} className="btn-arrow" />
+                </Link>
+              </ChassisFrame>
+
+              <ChassisFrame
+                code="PRO"
+                title="PLANNED FEATURES"
+                rightSlot={
+                  <span className="tele-tag tele-tag-cyan">COMING SOON</span>
+                }
+              >
+                <div className="price-head">
+                  <h3 className="price-name">Pro Plan</h3>
+                  <span className="price-amount mono">TBA</span>
+                </div>
+                <p className="price-desc">
+                  Planned tools for founders and teams who want deeper
+                  comparisons and shared decision records.
+                </p>
+
+                <ul className="tier-list-tech">
+                  <li>
+                    <Check size={15} />
+                    <span>
+                      Compare one question across all 5 frameworks at once
+                    </span>
+                  </li>
+                  <li>
+                    <Check size={15} />
+                    <span>
+                      Create and save custom scoring rules for your team
+                    </span>
+                  </li>
+                  <li>
+                    <Check size={15} />
+                    <span>
+                      Organized folders, tags, and cloud decision history
+                    </span>
+                  </li>
+                  <li>
+                    <Check size={15} />
+                    <span>Read-only share links for teammates</span>
+                  </li>
+                </ul>
+
+                <Link
+                  href="/lab"
+                  className="tactile-secondary"
+                  style={{ width: "100%" }}
+                >
+                  <span>Try Free Decision Studio Now</span>
+                  <ArrowRight size={14} />
+                </Link>
+              </ChassisFrame>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="tech-footer">
+        <div className="container tech-footer-inner">
+          <div className="footer-brand-note mono">
+            <ShieldCheck size={14} style={{ color: "#00E676" }} />
+            <span>SOLET · AI DECISION ASSISTANT · SERVER-SIDE API KEY</span>
+          </div>
+          <nav className="footer-nav mono" aria-label="Footer navigation">
+            <Link href="/lab">Decision Studio</Link>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#frameworks">Frameworks</a>
+            <a href="#pricing">Pricing</a>
+            <a
+              href="https://github.com/ShubhAFK/Solet"
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: "#00E5FF" }}
+            >
+              GitHub
+            </a>
+          </nav>
+        </div>
+      </footer>
+
+      <QuickLauncherModal
+        open={launcherOpen}
+        onClose={() => setLauncherOpen(false)}
+      />
+    </div>
   );
 }
